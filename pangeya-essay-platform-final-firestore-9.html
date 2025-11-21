@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pangeya Essay Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg-gradient: radial-gradient(circle at top left,#3b0764,#1e1b4b 40%,#020617 80%);
+      --card-bg: rgba(15,23,42,0.92);
+      --accent: #a855f7;
+      --accent2:#ec4899;
+      --accent3:#22c55e;
+      --text-main:#e5e7eb;
+      --text-muted:#9ca3af;
+      --border-soft:rgba(148,163,184,0.3);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      min-height:100vh;
+      font-family:"Poppins",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:var(--bg-gradient);
+      color:var(--text-main);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .light-theme{
+      --bg-gradient:linear-gradient(135deg,#e0e7ff,#f5f3ff);
+      --card-bg:#ffffff;
+      --text-main:#111827;
+      --text-muted:#6b7280;
+      --border-soft:rgba(148,163,184,0.5);
+    }
+    .dark-theme{
+      --bg-gradient:radial-gradient(circle at top,#020617,#020617 40%,#000000 100%);
+      --card-bg:#020617;
+      --text-main:#e5e7eb;
+      --text-muted:#9ca3af;
+    }
+    .container{
+      width:100%;
+      max-width:900px;
+      background:linear-gradient(145deg,rgba(88,28,135,0.9),rgba(30,64,175,0.9));
+      padding:2px;
+      border-radius:26px;
+      box-shadow:0 20px 45px rgba(0,0,0,0.55);
+    }
+    .inner{
+      background:var(--card-bg);
+      border-radius:24px;
+      padding:20px 20px 18px;
+    }
+    @media (min-width:768px){
+      .inner{padding:24px 26px 22px;}
+    }
+    h1{
+      font-size:22px;
+      font-weight:600;
+      text-align:center;
+      margin-bottom:10px;
+    }
+    .subtitle{
+      text-align:center;
+      font-size:12px;
+      color:var(--text-muted);
+      margin-bottom:14px;
+    }
+    .theme-switcher{
+      display:flex;
+      gap:10px;
+      margin-bottom:16px;
+    }
+    .theme-btn{
+      flex:1;
+      padding:8px 10px;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      background:rgba(15,23,42,0.9);
+      color:#e5e7eb;
+      font-size:13px;
+      font-weight:500;
+      transition:all .18s ease;
+    }
+    .theme-btn.active{
+      background:linear-gradient(135deg,#a855f7,#ec4899);
+      color:white;
+      transform:translateY(-1px);
+      box-shadow:0 6px 20px rgba(168,85,247,0.4);
+    }
+    label{
+      display:block;
+      font-size:13px;
+      margin-bottom:4px;
+      margin-top:6px;
+    }
+    input[type="text"], textarea{
+      width:100%;
+      border-radius:14px;
+      border:1px solid var(--border-soft);
+      background:rgba(15,23,42,0.9);
+      color:var(--text-main);
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      transition:border .15s ease,box-shadow .15s ease,background .15s ease;
+    }
+    textarea{
+      min-height:130px;
+      resize:vertical;
+    }
+    input[type="text"]:focus, textarea:focus{
+      border-color:#818cf8;
+      box-shadow:0 0 0 1px rgba(129,140,248,0.7);
+      background:rgba(15,23,42,1);
+    }
+    .btn{
+      width:100%;
+      border:none;
+      border-radius:999px;
+      padding:11px 14px;
+      font-size:14px;
+      font-weight:500;
+      cursor:pointer;
+      margin-top:10px;
+      transition:transform .1s ease,box-shadow .1s ease,opacity .15s ease;
+      color:white;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#a855f7,#ec4899);
+      box-shadow:0 10px 25px rgba(236,72,153,0.4);
+    }
+    .btn-secondary{
+      background:linear-gradient(135deg,#38bdf8,#6366f1);
+      box-shadow:0 8px 20px rgba(56,189,248,0.35);
+    }
+    .btn-teacher{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      box-shadow:0 8px 20px rgba(34,197,94,0.35);
+    }
+    .btn:hover{
+      transform:translateY(-1px);
+    }
+    .btn:active{
+      transform:translateY(0);
+      box-shadow:none;
+    }
+    .teacher-panel{
+      display:none;
+      margin-top:8px;
+    }
+    .teacher-panel input{
+      margin-top:6px;
+    }
+    .teacher-panel .btn-enter{
+      margin-top:8px;
+    }
+    .section-title{
+      margin-top:18px;
+      margin-bottom:8px;
+      font-size:15px;
+      font-weight:500;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .section-title span.icon{
+      font-size:17px;
+    }
+    .essays-list{
+      margin-top:4px;
+      max-height:380px;
+      overflow-y:auto;
+      padding-right:2px;
+    }
+    .essay-card{
+      background:rgba(15,23,42,0.9);
+      border-radius:18px;
+      padding:10px 12px;
+      border:1px solid rgba(148,163,184,0.35);
+      margin-bottom:8px;
+      font-size:13px;
+    }
+    .essay-header{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:4px;
+      font-size:12px;
+      color:var(--text-muted);
+    }
+    .essay-name{
+      font-weight:500;
+    }
+    .essay-text{
+      white-space:pre-wrap;
+      word-wrap:break-word;
+      overflow-wrap:anywhere;
+      margin-bottom:6px;
+      margin-top:2px;
+      color:var(--text-main);
+    }
+    .feedback{
+      margin-top:4px;
+      padding:7px 8px;
+      background:rgba(22,163,74,0.16);
+      border-left:3px solid #22c55e;
+      border-radius:10px;
+      font-size:13px;
+    }
+    .essay-actions{
+      margin-top:6px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .chip-btn{
+      border:none;
+      border-radius:999px;
+      padding:5px 11px;
+      font-size:11px;
+      cursor:pointer;
+      color:white;
+    }
+    .chip-edit{background:#22c55e;}
+    .chip-delete{background:#ef4444;}
+    .chip-feedback{background:#0ea5e9;}
+    .chip-btn:active{transform:translateY(1px);}
+
+    /* Toolbar styling for rich text editing */
+    .toolbar{
+      display:flex;
+      gap:8px;
+      margin-bottom:6px;
+    }
+    .icon-btn{
+      background:transparent;
+      border:1px solid var(--border-soft);
+      border-radius:4px;
+      padding:4px 6px;
+      font-size:13px;
+      color:var(--text-main);
+      cursor:pointer;
+    }
+    .icon-btn:hover{
+      background:var(--accent);
+      color:#fff;
+    }
+    .edit-area{
+      min-height:120px;
+      max-height:300px;
+      overflow-y:auto;
+      padding:8px;
+      border:1px solid var(--border-soft);
+      border-radius:6px;
+      font-size:13px;
+      background:var(--card-bg);
+      color:var(--text-main);
+      white-space:pre-wrap;
+      word-wrap:break-word;
+      outline:none;
+    }
+
+    /* Display the essay in feedback modal */
+    .feedback-essay{
+      max-height:200px;
+      overflow-y:auto;
+      margin-bottom:8px;
+      padding:8px;
+      border:1px solid var(--border-soft);
+      border-radius:6px;
+      font-size:12px;
+      background:var(--card-bg);
+      color:var(--text-main);
+      white-space:pre-wrap;
+      word-wrap:break-word;
+    }
+
+    /* Light theme adjustments for essay cards and feedback */
+    .light-theme .essay-card{
+      background:rgba(255,255,255,0.95);
+      border:1px solid rgba(0,0,0,0.12);
+    }
+    .light-theme .feedback{
+      background:rgba(34,197,94,0.16);
+      border-left:3px solid #16a34a;
+    }
+    .light-theme .edit-area,
+    .light-theme .feedback-essay{
+      background:#f9fafb;
+      color:#111827;
+      border:1px solid rgba(0,0,0,0.12);
+    }
+    .light-theme .icon-btn{
+      border:1px solid rgba(0,0,0,0.12);
+      color:#111827;
+    }
+
+    /* Highlighted text styling */
+    .user-highlight{
+      background-color:#fef08a;
+      /* Use a dark text color to ensure legibility on yellow background */
+      color:#111827;
+    }
+
+    /* Underline and strike classes for toggle handling */
+    .underline-text{
+      text-decoration:underline;
+    }
+    .strike-text{
+      text-decoration:line-through;
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.7);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      padding:16px;
+      z-index:999;
+    }
+    .modal-content{
+      width:100%;
+      max-width:720px;
+      background:#020617;
+      color:#e5e7eb;
+      border-radius:18px;
+      padding:16px 16px 14px;
+      box-shadow:0 24px 60px rgba(0,0,0,0.8);
+    }
+    .modal-content h3{
+      margin-bottom:8px;
+      font-size:16px;
+      font-weight:500;
+    }
+    #editArea, #feedbackArea{
+      width:100%;
+      min-height:200px;
+      max-height:60vh;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,0.6);
+      background:#020617;
+      color:#e5e7eb;
+      font-size:14px;
+      resize:vertical;
+      outline:none;
+    }
+    #editArea:focus, #feedbackArea:focus{
+      border-color:#818cf8;
+      box-shadow:0 0 0 1px rgba(129,140,248,0.7);
+    }
+    .modal-actions{
+      margin-top:10px;
+      display:flex;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .small-btn{
+      padding:7px 14px;
+      border-radius:999px;
+      border:none;
+      font-size:12px;
+      cursor:pointer;
+      color:white;
+    }
+    .small-save{background:#22c55e;}
+    .small-cancel{background:#ef4444;}
+
+    @media (max-width:480px){
+      h1{font-size:18px;}
+      .subtitle{font-size:11px;}
+      .essay-card{font-size:12px;}
+      .modal-content{padding:14px;}
+      #editArea,#feedbackArea{min-height:170px;}
+    }
+  </style>
+</head>
+<body class="neon-theme">
+  <div class="container">
+    <div class="inner">
+      <h1>✨ Pangeya Essay Platform</h1>
+      <div class="subtitle">Write, save and print essays. Teachers can leave feedback with a secret key.</div>
+
+      <div class="theme-switcher">
+        <button class="theme-btn active" id="neonTheme">Neon</button>
+        <button class="theme-btn" id="lightTheme">Light</button>
+        <button class="theme-btn" id="darkTheme">Dark</button>
+      </div>
+
+      <label for="name">Your name</label>
+      <input 
+        id="name" 
+        type="text" 
+        placeholder="Enter your name"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+      />
+
+      <label for="essay">Write your essay</label>
+      <textarea 
+        id="essay" 
+        placeholder="Write your essay..."
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+      ></textarea>
+
+      <button class="btn btn-primary" id="submitBtn">Submit</button>
+      <button class="btn btn-secondary" id="pdfBtn">Download PDF</button>
+      <button class="btn btn-teacher" id="teacherToggle">Teacher Login</button>
+
+      <div class="teacher-panel" id="teacherPanel">
+        <input 
+          id="teacherKey" 
+          type="text" 
+          placeholder="Enter teacher key"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        />
+        <button class="btn btn-teacher btn-enter" id="teacherEnter">Enter</button>
+      </div>
+
+      <div class="section-title">
+        <span class="icon">📚</span>
+        <span>All Essays</span>
+      </div>
+      <div class="essays-list" id="essaysList"></div>
+    </div>
+  </div>
+
+  <!-- Edit Essay Modal -->
+  <div class="modal" id="editModal">
+    <div class="modal-content">
+      <h3>Edit essay</h3>
+      <!-- toolbar for text formatting -->
+      <div class="toolbar">
+        <button class="icon-btn" title="Highlight Text" onclick="highlightSelection()">🖍</button>
+        <button class="icon-btn" title="Underline Text" onclick="underlineSelection()"><u>U</u></button>
+        <button class="icon-btn" title="Strikethrough Text" onclick="strikeSelection()"><s>S</s></button>
+      </div>
+      <!-- contenteditable area for rich text editing -->
+      <div id="editArea" class="edit-area" contenteditable="true"></div>
+      <div class="modal-actions">
+        <button class="small-btn small-save" onclick="saveEdit()">Save</button>
+        <button class="small-btn small-cancel" onclick="closeEditModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal" id="feedbackModal">
+    <div class="modal-content">
+      <h3>Add / edit teacher feedback</h3>
+      <!-- display the essay in feedback modal for context (editable for highlighting) -->
+      <div id="feedbackEssay" class="feedback-essay" contenteditable="true"></div>
+      <!-- toolbar for essay highlighting -->
+      <div class="toolbar">
+        <button class="icon-btn" title="Highlight Text" onclick="highlightSelection()">🖍</button>
+        <button class="icon-btn" title="Underline Text" onclick="underlineSelection()"><u>U</u></button>
+        <button class="icon-btn" title="Strikethrough Text" onclick="strikeSelection()"><s>S</s></button>
+      </div>
+      <!-- feedback textarea -->
+      <textarea 
+        id="feedbackArea"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+      ></textarea>
+      <div class="modal-actions">
+        <button class="small-btn small-save" onclick="saveFeedback()">Save</button>
+        <button class="small-btn small-cancel" onclick="closeFeedbackModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      doc,
+      updateDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    // Constants
+    const TEACHER_KEY = 'CTNLC';
+    let teacherMode = false;
+    let currentEditId = null;
+    let currentFeedbackId = null;
+
+    // Firebase configuration (extracted from user's screenshot)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnmbg7CyLki-M1E4rxPevJ741yTykliDA",
+      authDomain: "pangeya-essay.firebaseapp.com",
+      projectId: "pangeya-essay",
+      storageBucket: "pangeya-essay.appspot.com",
+      messagingSenderId: "783326121302",
+      appId: "1:783326121302:web:7d73c5110fb5682e5fdaf7",
+      measurementId: "G-0L1X6WHT1E"
+    };
+
+    // Initialize Firebase and Firestore
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const db = getFirestore(app);
+    const essaysRef = collection(db, "essays");
+
+    // Render essays from Firestore
+    async function renderEssays() {
+      const container = document.getElementById('essaysList');
+      container.innerHTML = '';
+      const snapshot = await getDocs(essaysRef);
+      if (snapshot.empty) {
+        container.innerHTML =
+          '<div style="font-size:12px;color:var(--text-muted);padding:2px 2px 6px;">No essays yet. Write and submit your first essay!</div>';
+        return;
+      }
+      snapshot.forEach(docSnap => {
+        const data = docSnap.data();
+        const card = document.createElement('div');
+        card.className = 'essay-card';
+
+        // Header with name and date
+        const header = document.createElement('div');
+        header.className = 'essay-header';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'essay-name';
+        nameSpan.textContent = data.name || 'Unknown';
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = data.date || '';
+        header.appendChild(nameSpan);
+        header.appendChild(dateSpan);
+
+        // Essay text
+        const textDiv = document.createElement('div');
+        textDiv.className = 'essay-text';
+        // treat essay content as HTML to preserve formatting such as highlights
+        textDiv.innerHTML = data.essay || '';
+
+        card.appendChild(header);
+        card.appendChild(textDiv);
+
+        // Feedback block
+        if (data.feedback) {
+          const fb = document.createElement('div');
+          fb.className = 'feedback';
+          fb.innerHTML = '<strong>Teacher Feedback:</strong> ' + data.feedback;
+          card.appendChild(fb);
+        }
+
+        // Action buttons
+        const actions = document.createElement('div');
+        actions.className = 'essay-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'chip-btn chip-edit';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => openEditModal(docSnap.id, data);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'chip-btn chip-delete';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteEssay(docSnap.id);
+
+        const fbBtn = document.createElement('button');
+        fbBtn.className = 'chip-btn chip-feedback';
+        fbBtn.textContent = 'Add/Edit Feedback';
+        fbBtn.style.display = teacherMode ? 'inline-block' : 'none';
+        fbBtn.onclick = () => openFeedbackModal(docSnap.id, data);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        actions.appendChild(fbBtn);
+
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+    }
+
+    // Submit a new essay to Firestore
+    async function submitEssay() {
+      const nameInput = document.getElementById('name');
+      const essayInput = document.getElementById('essay');
+      const name = nameInput.value.trim();
+      const essay = essayInput.value.trim();
+      if (!essay) {
+        alert('Please write an essay before submitting.');
+        return;
+      }
+      await addDoc(essaysRef, {
+        name: name || 'Unknown',
+        // store as plain text since students cannot highlight yet
+        essay: essay,
+        date: new Date().toLocaleString(),
+        feedback: ''
+      });
+      renderEssays();
+      essayInput.value = '';
+      nameInput.value = '';
+      alert('Essay saved to the cloud.');
+    }
+
+    // Edit essay modal handling
+    function openEditModal(docId, data) {
+      currentEditId = docId;
+      // set HTML content in the editable area
+      const editArea = document.getElementById('editArea');
+      editArea.innerHTML = data.essay || '';
+      document.getElementById('editModal').style.display = 'flex';
+    }
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+      currentEditId = null;
+    }
+    async function saveEdit() {
+      if (!currentEditId) return;
+      const updated = document.getElementById('editArea').innerHTML;
+      // update document with new HTML content
+      await updateDoc(doc(db, 'essays', currentEditId), { essay: updated });
+      renderEssays();
+      closeEditModal();
+    }
+
+    // Feedback modal handling
+    function openFeedbackModal(docId, data) {
+      currentFeedbackId = docId;
+      // populate feedback area with existing feedback (plain text)
+      document.getElementById('feedbackArea').value = data.feedback || '';
+      // show the essay content in the modal for reference (as HTML)
+      const essayDiv = document.getElementById('feedbackEssay');
+      essayDiv.innerHTML = data.essay || '';
+      document.getElementById('feedbackModal').style.display = 'flex';
+    }
+    function closeFeedbackModal() {
+      document.getElementById('feedbackModal').style.display = 'none';
+      currentFeedbackId = null;
+    }
+    async function saveFeedback() {
+      if (!currentFeedbackId) return;
+      const updated = document.getElementById('feedbackArea').value;
+      // Also update the essay with any highlights or changes from the feedback modal
+      const essayUpdated = document.getElementById('feedbackEssay').innerHTML;
+      await updateDoc(doc(db, 'essays', currentFeedbackId), { feedback: updated, essay: essayUpdated });
+      renderEssays();
+      closeFeedbackModal();
+    }
+
+    // Delete an essay from Firestore
+    async function deleteEssay(docId) {
+      if (!confirm('Delete this essay?')) return;
+      await deleteDoc(doc(db, 'essays', docId));
+      renderEssays();
+    }
+
+    // Rich text formatting commands for the edit modal
+    // Applies a highlight (background color) to selected text
+    function highlightSelection() {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      // Find the nearest contenteditable parent for the selection
+      let containerNode = range.commonAncestorContainer;
+      let editableParent = null;
+      if (containerNode.nodeType === 1) {
+        editableParent = containerNode.closest('[contenteditable="true"]');
+      } else {
+        editableParent = containerNode.parentElement ? containerNode.parentElement.closest('[contenteditable="true"]') : null;
+      }
+      // Only allow highlighting in the essay edit area or feedback essay display
+      if (!editableParent || (editableParent.id !== 'editArea' && editableParent.id !== 'feedbackEssay')) return;
+      editableParent.focus();
+      const selectedText = sel.toString();
+      if (!selectedText) return;
+      // Determine if either anchor or focus node is inside a highlight span
+      function findHighlightParent(node) {
+        while (node && node !== editableParent) {
+          if (node.nodeType === 1 && node.classList && node.classList.contains('user-highlight')) {
+            return node;
+          }
+          node = node.parentNode;
+        }
+        return null;
+      }
+      let highlightParent = findHighlightParent(sel.anchorNode) || findHighlightParent(sel.focusNode);
+      if (highlightParent) {
+        // Remove highlight by replacing the span with its text content
+        const text = highlightParent.textContent;
+        highlightParent.replaceWith(document.createTextNode(text));
+      } else {
+        // Apply highlight using a span with class
+        const spanHtml = `<span class="user-highlight">${selectedText}</span>`;
+        document.execCommand('insertHTML', false, spanHtml);
+      }
+    }
+
+    // Applies underline to selected text
+    function underlineSelection() {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      let containerNode = range.commonAncestorContainer;
+      let editableParent = null;
+      if (containerNode.nodeType === 1) {
+        editableParent = containerNode.closest('[contenteditable="true"]');
+      } else {
+        editableParent = containerNode.parentElement ? containerNode.parentElement.closest('[contenteditable="true"]') : null;
+      }
+      if (!editableParent || (editableParent.id !== 'editArea' && editableParent.id !== 'feedbackEssay')) return;
+      editableParent.focus();
+      const selectedText = sel.toString();
+      if (!selectedText) return;
+      // Helper to find underline span or element
+      function findUnderlineParent(node) {
+        while (node && node !== editableParent) {
+          if (node.nodeType === 1) {
+            if (node.classList && node.classList.contains('underline-text')) {
+              return node;
+            }
+            const dec = node.style && node.style.textDecoration;
+            if (dec && dec.includes('underline')) {
+              return node;
+            }
+          }
+          node = node.parentNode;
+        }
+        return null;
+      }
+      let underlineParent = findUnderlineParent(sel.anchorNode) || findUnderlineParent(sel.focusNode);
+      if (underlineParent) {
+        const text = underlineParent.textContent;
+        underlineParent.replaceWith(document.createTextNode(text));
+      } else {
+        const spanHtml = `<span class="underline-text">${selectedText}</span>`;
+        document.execCommand('insertHTML', false, spanHtml);
+      }
+    }
+
+    // Applies strikethrough to selected text
+    function strikeSelection() {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      let containerNode = range.commonAncestorContainer;
+      let editableParent = null;
+      if (containerNode.nodeType === 1) {
+        editableParent = containerNode.closest('[contenteditable="true"]');
+      } else {
+        editableParent = containerNode.parentElement ? containerNode.parentElement.closest('[contenteditable="true"]') : null;
+      }
+      if (!editableParent || (editableParent.id !== 'editArea' && editableParent.id !== 'feedbackEssay')) return;
+      editableParent.focus();
+      const selectedText = sel.toString();
+      if (!selectedText) return;
+      // Helper to find strike span or element
+      function findStrikeParent(node) {
+        while (node && node !== editableParent) {
+          if (node.nodeType === 1) {
+            if (node.classList && node.classList.contains('strike-text')) {
+              return node;
+            }
+            const dec = node.style && node.style.textDecoration;
+            if (dec && dec.includes('line-through')) {
+              return node;
+            }
+          }
+          node = node.parentNode;
+        }
+        return null;
+      }
+      let strikeParent = findStrikeParent(sel.anchorNode) || findStrikeParent(sel.focusNode);
+      if (strikeParent) {
+        const text = strikeParent.textContent;
+        strikeParent.replaceWith(document.createTextNode(text));
+      } else {
+        const spanHtml = `<span class="strike-text">${selectedText}</span>`;
+        document.execCommand('insertHTML', false, spanHtml);
+      }
+    }
+
+    // Teacher panel toggling
+    function toggleTeacherPanel() {
+      const panel = document.getElementById('teacherPanel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function enterTeacherMode() {
+      const key = document.getElementById('teacherKey').value.trim();
+      if (!key) {
+        alert('Enter teacher key.');
+        return;
+      }
+      if (key === TEACHER_KEY) {
+        teacherMode = true;
+        alert('Teacher mode enabled.');
+        document.getElementById('teacherKey').value = '';
+        document.getElementById('teacherPanel').style.display = 'none';
+        renderEssays();
+      } else {
+        alert('Wrong key.');
+      }
+    }
+
+    // Theme switching (unchanged)
+    function setTheme(theme) {
+      const body = document.body;
+      body.classList.remove('light-theme', 'dark-theme');
+      document.getElementById('neonTheme').classList.remove('active');
+      document.getElementById('lightTheme').classList.remove('active');
+      document.getElementById('darkTheme').classList.remove('active');
+      if (theme === 'light') {
+        body.classList.add('light-theme');
+        document.getElementById('lightTheme').classList.add('active');
+      } else if (theme === 'dark') {
+        body.classList.add('dark-theme');
+        document.getElementById('darkTheme').classList.add('active');
+      } else {
+        document.getElementById('neonTheme').classList.add('active');
+      }
+    }
+
+    // PDF download using jsPDF
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const docPDF = new jsPDF({ unit: 'pt', format: 'a4' });
+      let name = document.getElementById('name').value.trim();
+      let essay = document.getElementById('essay').value.trim();
+
+      if (!name || !essay) {
+        const snapshot = await getDocs(essaysRef);
+        const docsList = snapshot.docs;
+        if (docsList.length) {
+          const last = docsList[docsList.length - 1].data();
+          if (!name) name = last.name || 'Unknown';
+          if (!essay) essay = last.essay || '';
+        }
+      }
+
+      if (!essay) {
+        alert('There is no essay text to export.');
+        return;
+      }
+      if (!name) name = 'Unknown';
+
+      docPDF.setFontSize(22);
+      docPDF.setTextColor(140, 0, 255);
+      docPDF.text('Pangeya Essay Report', 40, 50);
+
+      docPDF.setFontSize(12);
+      docPDF.setTextColor(0, 0, 0);
+      docPDF.text('Name: ' + name, 40, 90);
+      docPDF.text('Date: ' + new Date().toLocaleString(), 40, 110);
+
+      docPDF.setFontSize(14);
+      docPDF.setTextColor(30, 30, 30);
+      docPDF.text('Essay:', 40, 150);
+
+      const lines = docPDF.splitTextToSize(essay, 520);
+      docPDF.text(lines, 40, 180);
+
+      docPDF.save('pangeya-essay.pdf');
+    }
+
+    // Event listeners
+    document.getElementById('submitBtn').addEventListener('click', submitEssay);
+    document.getElementById('pdfBtn').addEventListener('click', downloadPDF);
+    document.getElementById('teacherToggle').addEventListener('click', toggleTeacherPanel);
+    document.getElementById('teacherEnter').addEventListener('click', enterTeacherMode);
+
+    document.getElementById('neonTheme').addEventListener('click', () => setTheme('neon'));
+    document.getElementById('lightTheme').addEventListener('click', () => setTheme('light'));
+    document.getElementById('darkTheme').addEventListener('click', () => setTheme('dark'));
+
+    // Close modals when clicking outside content
+    window.addEventListener('click', (e) => {
+      const editM = document.getElementById('editModal');
+      const fbM = document.getElementById('feedbackModal');
+      if (e.target === editM) closeEditModal();
+      if (e.target === fbM) closeFeedbackModal();
+    });
+
+    // Initialize by rendering essays
+    renderEssays();
+
+    // Expose modal functions to global scope so that inline onclick handlers work
+    window.openEditModal = openEditModal;
+    window.closeEditModal = closeEditModal;
+    window.saveEdit = saveEdit;
+    window.openFeedbackModal = openFeedbackModal;
+    window.closeFeedbackModal = closeFeedbackModal;
+    window.saveFeedback = saveFeedback;
+
+    // Expose formatting functions so inline onclicks work in module context
+    window.highlightSelection = highlightSelection;
+    window.underlineSelection = underlineSelection;
+    window.strikeSelection = strikeSelection;
+  </script>
+</body>
+</html>
